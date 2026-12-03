@@ -71,6 +71,7 @@ static Item  *matches, *matchend;
 static Item  *prev, *curr, *next, *sel;
 static struct termios tio_old, tio_new;
 static int  (*fstrncmp)(const char *, const char *, size_t) = strncmp;
+static int tabbed = 0;
 
 static void
 appenditem(Item *item, Item **list, Item **last) {
@@ -304,6 +305,7 @@ match(void)
 
 static void
 insert(const char *str, ssize_t n) {
+	tabbed = 0;
 	if (strlen(text) + n > sizeof text - 1)
 		return;
 	memmove(&text[cursor + n], &text[cursor], sizeof text - cursor - MAX(n, 0));
@@ -556,13 +558,13 @@ run(void) {
 			}
 			/* fallthrough */
 		case CONTROL('N'):
-			if (sel && sel->right && (sel = sel->right) == next) {
-				curr = next;
-				calcoffsets();
-			} else if (sel && !sel->right) {
+			if (sel && !sel->right) {
 				sel = curr = matches;
 				calcoffsets();
-			}
+			} else if (sel && (sel = sel->right) == next) {
+				curr = next;
+				calcoffsets();
+			} 
 			break;
 		case CONTROL('D'):
 			if (text[cursor] == '\0')
@@ -576,14 +578,25 @@ run(void) {
 			insert(NULL, nextrune(-1) - cursor);
 			break;
 		case CONTROL('I'): /* TAB */
-//			if (!sel)
-//				break;
-//			strncpy(text, sel->text, sizeof(text)-1);
-//			cursor = strlen(text);
-//			match();
-//			break;
-			c = CONTROL('N');
-			goto switch_top;
+			if (!sel)
+				break;
+
+			if (!tabbed) {
+				strncpy(text, sel->text, sizeof(text)-1);
+				cursor = strlen(text);
+				tabbed = 1;
+			} else {
+				if (!sel->right) {
+					sel = curr = matches;
+					calcoffsets();
+				} else if ((sel = sel->right) == next) {
+					curr = next;
+					calcoffsets();
+				} 
+				strncpy(text, sel->text, sizeof(text)-1);
+				cursor = strlen(text);
+			}
+			break;
 		case CONTROL('K'):
 			text[cursor] = '\0';
 			match();
