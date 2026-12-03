@@ -565,12 +565,14 @@ run(void) {
 			insert(NULL, nextrune(-1) - cursor);
 			break;
 		case CONTROL('I'): /* TAB */
-			if (!sel)
-				break;
-			strncpy(text, sel->text, sizeof(text)-1);
-			cursor = strlen(text);
-			match();
-			break;
+//			if (!sel)
+//				break;
+//			strncpy(text, sel->text, sizeof(text)-1);
+//			cursor = strlen(text);
+//			match();
+//			break;
+			c = CONTROL('N');
+			goto switch_top;
 		case CONTROL('K'):
 			text[cursor] = '\0';
 			match();
