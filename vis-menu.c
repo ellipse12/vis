@@ -454,6 +454,9 @@ run(void) {
 				case 'D': /* Left arrow */
 					c = CONTROL('B');
 					goto switch_top;
+				case 'Z':
+					c = CONTROL('P');
+					goto switch_top;
 				}
 				break;
 			case 'b':
@@ -483,12 +486,9 @@ run(void) {
 					} while (text[cursor] != '\0' && text[cursor] != ' ');
 				}
 				break;
-			case 'v':
-				if (!next)
-					break;
-				sel = curr = next;
-				calcoffsets();
-				break;
+			case 'Z':
+				c = CONTROL('P');
+				goto switch_top;
 			default:
 				break;
 			}
@@ -539,6 +539,14 @@ run(void) {
 			if (sel && sel->left && (sel = sel->left)->right == curr) {
 				curr = prev;
 				calcoffsets();
+			} else if (sel && !sel->left && next) {
+				curr = matchend;
+				calcoffsets();
+				curr = prev;
+				calcoffsets();
+				while (next && (curr = curr->right))
+					calcoffsets();
+				sel = matchend;
 			}
 			break;
 		case CONTROL('F'):
@@ -550,6 +558,9 @@ run(void) {
 		case CONTROL('N'):
 			if (sel && sel->right && (sel = sel->right) == next) {
 				curr = next;
+				calcoffsets();
+			} else if (sel && !sel->right) {
+				sel = curr = matches;
 				calcoffsets();
 			}
 			break;
