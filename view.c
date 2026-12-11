@@ -484,9 +484,10 @@ view_draw(View *view)
 	view->end = pos;
 	if (view->line) {
 		bool eof = view->end == text_size(view->text);
-		if (view->line->file_byte_count == 0 && eof && (view->line != view->lines)) {
-			view->lastline = view->line - 1;
-		} else if (eof && view->line->file_byte_count == view->width) {
+		//if (view->line->file_byte_count == 0 && eof && (view->line != view->lines)) {
+		//	view->lastline = view->line - 1;
+		//} else 
+		if (eof && view->line->file_byte_count == view->width) {
 			// TODO(rnp): HACK: this doesn't belong here. we shouldn't allow
 			// the selection to sit off the edge of the terminal but stopping
 			// that requires major changes elsewhere

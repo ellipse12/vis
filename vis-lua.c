@@ -1810,6 +1810,24 @@ vis_lua_ui_style_push(lua_State *L)
 }
 
 /***
+ * Draw a string after rendering
+ @function draw_string
+ @tparam int x
+ @tparam int y
+ @treturn nil
+ */
+VIS_INTERNAL int
+vis_lua_ui_draw_string(lua_State *L)
+{
+	Vis *vis = lua_touserdata(L, lua_upvalueindex(1));
+	u16 x = luaL_checkinteger(L, 2);
+	u16 y = luaL_checkinteger(L, 3);
+	str8 str = vis_lua_check_str8(L, 4);
+	u16 style_id = luaL_checkinteger(L, 5);
+	ui_draw_string(&vis->ui, x, y, (const char*)str.data, style_id);
+	return 0;
+}
+/***
  * Define a display style.
  * @function style_define
  * @tparam int id the style id to use
@@ -1836,6 +1854,7 @@ static const struct luaL_Reg vis_lua_ui_funcs[] = {
 	{"__newindex",   vis_lua_ui_newindex    },
 	{"style_define", vis_lua_ui_style_define},
 	{"style_push",   vis_lua_ui_style_push  },
+	{"draw_string",  vis_lua_ui_draw_string },
 	{0},
 };
 
@@ -2231,6 +2250,19 @@ static int window_large(lua_State *L) {
 	return 1;
 }
 
+static int window_coord_get(lua_State *L) {
+	Win *win = obj_ref_check(L, 1, VIS_LUA_TYPE_WINDOW);
+	size_t pos = checkpos(L, 2);
+	int row, col;
+	if (!view_coord_get(&win->view, pos, NULL, &row, &col)) {
+		lua_pushnil(L);
+		return 1;
+	}
+	lua_pushinteger(L, col + win->sidebar_width + win->x);
+	lua_pushinteger(L, row + win->y);
+	return 2;
+}
+
 static const struct luaL_Reg window_funcs[] = {
 	{ "__index", window_index },
 	{ "__newindex", window_newindex },
@@ -2243,6 +2275,7 @@ static const struct luaL_Reg window_funcs[] = {
 	{ "draw", window_draw },
 	{ "close", window_close },
 	{ "large", window_large },
+	{ "coord_get", window_coord_get },
 	{ NULL, NULL },
 };
 
